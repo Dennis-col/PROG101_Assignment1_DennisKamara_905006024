@@ -1,0 +1,93 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="4.2">
+    <attributes>
+        <attribute name="name" value="floodwatch"/>
+        <attribute name="authors" value="denni"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value="2026-10-28 05:38:06 pm"/>
+        <attribute name="created" value="ZGVubmk7TEFQVE9QLUdOOFFRT0JPOzIwMjYtMTAtMjg7MDQ6NTM6MDUgcG07Mjk3Mg=="/>
+        <attribute name="edited" value="ZGVubmk7TEFQVE9QLUdOOFFRT0JPOzIwMjYtMTAtMjg7MDU6Mzg6MDYgcG07MTszMDg1"/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="wardName" type="String" array="False" size=""/>
+            <declare name="alertLevel" type="String" array="False" size=""/>
+            <declare name="advice" type="String" array="False" size=""/>
+            <declare name="moreWards" type="String" array="False" size=""/>
+            <declare name="rainfall" type="Real" array="False" size=""/>
+            <declare name="riverLevel" type="Real" array="False" size=""/>
+            <declare name="RAINMEDIUM" type="Integer" array="False" size=""/>
+            <declare name="RAINHIGH" type="Integer" array="False" size=""/>
+            <declare name="RIVERMEDIUM" type="Integer" array="False" size=""/>
+            <declare name="RIVERHIGH" type="Integer" array="False" size=""/>
+            <declare name="totalChecks" type="Integer" array="False" size=""/>
+            <declare name="alertsIssued" type="Integer" array="False" size=""/>
+            <declare name="validInput" type="Boolean" array="False" size=""/>
+            <assign variable="RAINMEDIUM" expression="50"/>
+            <assign variable="RAINHIGH" expression="100"/>
+            <assign variable="RIVERMEDIUM" expression="50"/>
+            <assign variable="RIVERHIGH" expression="100"/>
+            <assign variable="totalChecks" expression="0"/>
+            <assign variable="alertsIssued" expression="0"/>
+            <output expression="&quot;FLOODWATCH SL - FLOOD RISK CHECKER&quot;" newline="True"/>
+            <do expression="moreWards == &quot;y&quot;">
+                <output expression="&quot;Enter ward or community name: &quot;" newline="True"/>
+                <input variable="wardName"/>
+                <do expression="validInput == false">
+                    <output expression="&quot;Enter rainfall in the last 24 hours (mm): &quot;" newline="True"/>
+                    <input variable="rainfall"/>
+                    <output expression="&quot;Enter river level above normal (cm): &quot;" newline="True"/>
+                    <input variable="riverLevel"/>
+                    <assign variable="validInput" expression="(rainfall &gt;= 0) and (riverLevel &gt;= 0)"/>
+                    <if expression="validInput == false">
+                        <then>
+                            <output expression="&quot;Readings cannot be negative. Enter them again.&quot;" newline="True"/>
+                        </then>
+                        <else/>
+                    </if>
+                    <if expression="rainfall &gt;= RAINHIGH and riverLevel &gt;= RIVERHIGH">
+                        <then>
+                            <assign variable="alertLevel" expression="&quot;RED&quot;"/>
+                            <assign variable="advice" expression="&quot;Leave the danger area now and go to the nearest safe shelter.&quot;"/>
+                        </then>
+                        <else>
+                            <if expression="rainfall &gt;= RAINHIGH or riverLevel &gt;= RIVERHIGH">
+                                <then>
+                                    <assign variable="alertLevel" expression="&quot;ORANGE&quot;"/>
+                                    <assign variable="advice" expression="&quot;Prepare to leave. Move children and valuables to safety.&quot;"/>
+                                </then>
+                                <else>
+                                    <if expression="rainfall &gt;= RAINMEDIUM or riverLevel &gt;= RIVERMEDIUM">
+                                        <then>
+                                            <assign variable="alertLevel" expression="&quot;YELLOW&quot;"/>
+                                            <assign variable="advice" expression="&quot;Stay alert and keep watching the water level.&quot;"/>
+                                        </then>
+                                        <else>
+                                            <assign variable="alertLevel" expression="&quot;GREEN&quot;"/>
+                                            <assign variable="advice" expression="&quot;Conditions are normal. No action needed.&quot;"/>
+                                        </else>
+                                    </if>
+                                    <output expression="&quot;Ward: &quot; &amp; wardName" newline="True"/>
+                                    <output expression="&quot;Alert level: &quot; &amp; alertLevel" newline="True"/>
+                                    <output expression="&quot;Advice: &quot; &amp; advice" newline="True"/>
+                                    <assign variable="totalChecks" expression="totalChecks + 1"/>
+                                    <if expression="alertLevel &lt;&gt; &quot;GREEN&quot;">
+                                        <then>
+                                            <assign variable="alertsIssued" expression="alertsIssued + 1"/>
+                                        </then>
+                                        <else/>
+                                    </if>
+                                    <output expression="&quot;Check another ward? (Y/N): &quot;" newline="True"/>
+                                    <input variable="moreWards"/>
+                                    <output expression="&quot;Wards checked: &quot; &amp; totalChecks" newline="True"/>
+                                    <output expression="&quot;Alerts issued: &quot; &amp; alertsIssued" newline="True"/>
+                                </else>
+                            </if>
+                        </else>
+                    </if>
+                </do>
+            </do>
+        </body>
+    </function>
+</flowgorithm>
