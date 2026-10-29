@@ -1,0 +1,87 @@
+<?xml version="1.0"?>
+<project name="Flood Risk Checker" company="" author="" version="3.0">
+    <attributes>
+        <attribute name="name" value="Flood Risk Checker"/>
+        <attribute name="authors" value="User"/>
+        <attribute name="about" value=""/>
+        <attribute name="saved" value=""/>
+        <attribute name="created" value=""/>
+        <attribute name="edited" value=""/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="wardName, alertLevel, advice, moreWards" type="String" array="False" size=""/>
+            <declare name="rainfall, riverLevel" type="Real" array="False" size=""/>
+            <declare name="RAIN_MEDIUM, RAIN_HIGH, RIVER_MEDIUM, RIVER_HIGH, totalChecks, alertsIssued" type="Integer" array="False" size=""/>
+            <declare name="validInput" type="Boolean" array="False" size=""/>
+            <assign variable="RAIN_MEDIUM" expression="50"/>
+            <assign variable="RAIN_HIGH" expression="100"/>
+            <assign variable="RIVER_MEDIUM" expression="50"/>
+            <assign variable="RIVER_HIGH" expression="100"/>
+            <assign variable="totalChecks" expression="0"/>
+            <assign variable="alertsIssued" expression="0"/>
+            <output expression="&quot;FLOODWATCH SL - FLOOD RISK CHECKER&quot;" newline="True"/>
+            <do expression="moreWards == &quot;y&quot; or moreWards == &quot;Y&quot;">
+                <output expression="&quot;Enter ward or community name: &quot;" newline="True"/>
+                <input variable="wardName"/>
+                <comment text="Module 1: ReadingsAreValid - read and check the readings"/>
+                <do expression="validInput == false">
+                    <output expression="&quot;Enter rainfall in the last 24 hours (mm): &quot;" newline="True"/>
+                    <input variable="rainfall"/>
+                    <output expression="&quot;Enter river level above normal (cm): &quot;" newline="True"/>
+                    <input variable="riverLevel"/>
+                    <assign variable="validInput" expression="(rainfall &gt;= 0) and (riverLevel &gt;= 0)"/>
+                    <if expression="validInput == false">
+                        <then>
+                            <output expression="&quot;Readings cannot be negative. Enter them again.&quot;" newline="True"/>
+                        </then>
+                        <else/>
+                    </if>
+                </do>
+                <comment text="Module 2: GetAlertLevel and GetAdvice - decide the alert level"/>
+                <if expression="rainfall &gt;= RAIN_HIGH and riverLevel &gt;= RIVER_HIGH">
+                    <then>
+                        <assign variable="alertLevel" expression="&quot;RED&quot;"/>
+                        <assign variable="advice" expression="&quot;Leave the danger area now and go to the nearest safe shelter.&quot;"/>
+                    </then>
+                    <else>
+                        <if expression="rainfall &gt;= RAIN_HIGH or riverLevel &gt;= RIVER_HIGH">
+                            <then>
+                                <assign variable="alertLevel" expression="&quot;ORANGE&quot;"/>
+                                <assign variable="advice" expression="&quot;Prepare to leave. Move children and valuables to safety.&quot;"/>
+                            </then>
+                            <else>
+                                <if expression="rainfall &gt;= RAIN_MEDIUM or riverLevel &gt;= RIVER_MEDIUM">
+                                    <then>
+                                        <assign variable="alertLevel" expression="&quot;YELLOW&quot;"/>
+                                        <assign variable="advice" expression="&quot;Stay alert and keep watching the water level.&quot;"/>
+                                    </then>
+                                    <else>
+                                        <assign variable="alertLevel" expression="&quot;GREEN&quot;"/>
+                                        <assign variable="advice" expression="&quot;Conditions are normal. No action needed.&quot;"/>
+                                    </else>
+                                </if>
+                            </else>
+                        </if>
+                    </else>
+                </if>
+                <comment text="Module 3: Main program - show the result and update the counters"/>
+                <output expression="&quot;Ward: &quot; &amp; wardName" newline="True"/>
+                <output expression="&quot;Alert level: &quot; &amp; alertLevel" newline="True"/>
+                <output expression="&quot;Advice: &quot; &amp; advice" newline="True"/>
+                <assign variable="totalChecks" expression="totalChecks + 1"/>
+                <if expression="alertLevel != &quot;GREEN&quot;">
+                    <then>
+                        <assign variable="alertsIssued" expression="alertsIssued + 1"/>
+                    </then>
+                    <else/>
+                </if>
+                <output expression="&quot;Check another ward? (Y/N): &quot;" newline="True"/>
+                <input variable="moreWards"/>
+            </do>
+            <output expression="&quot;Wards checked: &quot; &amp; totalChecks" newline="True"/>
+            <output expression="&quot;Alerts issued: &quot; &amp; alertsIssued" newline="True"/>
+        </body>
+    </function>
+</project>
