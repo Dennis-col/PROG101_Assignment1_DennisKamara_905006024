@@ -1,0 +1,62 @@
+Function Main
+    Declare String wardName, alertLevel, advice, moreWards
+    Declare Real rainfall, riverLevel
+    Declare Integer RAINMEDIUM, RAINHIGH, RIVERMEDIUM, RIVERHIGH, totalChecks, alertsIssued
+    Declare Boolean validInput
+
+    Assign RAINMEDIUM = 50
+    Assign RAINHIGH = 100
+    Assign RIVERMEDIUM = 50
+    Assign RIVERHIGH = 100
+    Assign totalChecks = 0
+    Assign alertsIssued = 0
+    Output "FLOODWATCH SL - FLOOD RISK CHECKER"
+    Do
+        Output "Enter ward or community name: "
+        Input wardName
+
+        ... Module 1: ReadingsAreValid - read and check the readings
+        Do
+            Output "Enter rainfall in the last 24 hours (mm): "
+            Input rainfall
+            Output "Enter river level above normal (cm): "
+            Input riverLevel
+            Assign validInput = (rainfall >= 0) and (riverLevel >= 0)
+            If validInput == false
+                Output "Readings cannot be negative. Enter them again."
+            End
+        Loop validInput == false
+
+        ... Module 2: GetAlertLevel and GetAdvice - decide the alert level
+        If rainfall >= RAINHIGH and riverLevel >= RIVERHIGH
+            Assign alertLevel = "RED"
+            Assign advice = "Leave the danger area now and go to the nearest safe shelter."
+        Else
+            If rainfall >= RAINHIGH or riverLevel >= RIVERHIGH
+                Assign alertLevel = "ORANGE"
+                Assign advice = "Prepare to leave. Move children and valuables to safety."
+            Else
+                If rainfall >= RAINMEDIUM or riverLevel >= RIVERMEDIUM
+                    Assign alertLevel = "YELLOW"
+                    Assign advice = "Stay alert and keep watching the water level."
+                Else
+                    Assign alertLevel = "GREEN"
+                    Assign advice = "Conditions are normal. No action needed."
+                End
+            End
+        End
+
+        ... Module 3: Main program - show the result and update the counters
+        Output "Ward: " & wardName
+        Output "Alert level: " & alertLevel
+        Output "Advice: " & advice
+        Assign totalChecks = totalChecks + 1
+        If alertLevel != "GREEN"
+            Assign alertsIssued = alertsIssued + 1
+        End
+        Output "Check another ward? (Y/N): "
+        Input moreWards
+    Loop moreWards == "y" or moreWards == "Y"
+    Output "Wards checked: " & totalChecks
+    Output "Alerts issued: " & alertsIssued
+End
